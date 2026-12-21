@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRISM: Drift-Decoupled Visual-Inertial Autonomous Navigation for GNSS-Denied UAVs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-tint: #f8f9fa;
+      --ink: #18181b;
+      --ink-2: #3f3f46;
+      --muted: #64748b;
+      --border: #e4e4e7;
+      --accent: #1e3a5f;
+      --accent-hover: #2c4f7c;
+      --max-w: 960px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      padding: 52px 0 40px;
+      text-align: center;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 68%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: #eef2f7;
+      border: 1px solid #d5dfec;
+      border-radius: 999px;
+      padding: 4px 14px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+      font-size: clamp(1.85rem, 3.3vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      max-width: 860px;
+      margin: 0 auto 20px;
+    }
+
+    .authors {
+      font-size: 1.04rem;
+      font-weight: 500;
+      color: var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 20px;
+      margin-bottom: 8px;
+    }
+    .authors sup { color: var(--accent); font-size: 0.72em; margin-left: 1px; }
+
+    .affils {
+      font-size: 0.87rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 18px;
+      margin-bottom: 26px;
+    }
+    .affils sup { color: var(--accent); font-weight: 600; margin-right: 2px; }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 11px;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-size: 0.91rem;
+      font-weight: 600;
+      background: var(--ink);
+      color: #ffffff;
+      border: 1px solid var(--ink);
+      box-shadow: 0 2px 8px rgba(24, 24, 27, 0.10);
+      transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      text-decoration: none;
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(30, 58, 95, 0.20);
+    }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .btn.secondary {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: #d4d4d8;
+      box-shadow: 0 1px 3px rgba(24, 24, 27, 0.05);
+    }
+    .btn.secondary:hover {
+      background: #f4f4f5;
+      border-color: #a1a1aa;
+      color: var(--ink);
+      box-shadow: 0 3px 10px rgba(24, 24, 27, 0.08);
+    }
+
+    .video-box {
+      max-width: 900px;
+      margin: 0 auto;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #09090b;
+      border: 1px solid #d4d4d8;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+      aspect-ratio: 16 / 9;
+    }
+    .video-box video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .chapters {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .chap-btn {
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 500;
+      color: var(--ink-2);
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      border-radius: 999px;
+      padding: 5px 13px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .chap-btn:hover {
+      background: #eef2f7;
+      border-color: #cbd5e1;
+      color: var(--accent);
+    }
+    .chap-btn span {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      color: var(--accent);
+      margin-right: 5px;
+    }
+
+    .video-note {
+      max-width: 820px;
+      margin: 12px auto 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    section {
+      padding: 46px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    section.tint { background: var(--bg-tint); }
+    section:last-of-type { border-bottom: none; }
+
+    h2 {
+      font-family: "Source Serif 4", Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: -0.01em;
+      margin-bottom: 22px;
+      color: var(--ink);
+    }
+
+    .abstract {
+      max-width: 780px;
+      margin: 0 auto;
+      font-size: 0.98rem;
+      color: var(--ink-2);
+      text-align: justify;
+    }
+
+    figure {
+      max-width: 920px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      cursor: zoom-in;
+    }
+    figcaption {
+      margin-top: 12px;
+      font-size: 0.87rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    figcaption strong { color: var(--ink-2); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr;
+      gap: 18px;
+      align-items: center;
+    }
+    .two-col figure {
+      margin: 0;
+      width: 100%;
+    }
+
+    .table-card {
+      max-width: 920px;
+      margin: 22px auto 0;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .table-title {
+      font-size: 0.87rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .table-title strong { color: var(--ink-2); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    thead tr {
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+    }
+    tbody { border-bottom: 2px solid var(--ink); }
+    th, td {
+      padding: 9px 10px;
+      text-align: right;
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child,
+    th:nth-child(2), td:nth-child(2) { text-align: left; }
+    thead th { font-weight: 600; color: var(--ink); }
+    tbody tr { border-bottom: 1px solid #f1f5f9; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr.hl {
+      background: #eef4fb;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .bib-box {
+      position: relative;
+      max-width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.83rem;
+      color: var(--ink);
+      line-height: 1.6;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .bib-box pre {
+      margin: 0;
+      padding-right: 64px;
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #f4f4f5;
+      color: var(--ink);
+      border: 1px solid #d4d4d8;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 0.77rem;
+      font-weight: 500;
+      font-family: "DM Sans", sans-serif;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #e4e4e7; }
+
+    footer {
+      text-align: center;
+      padding: 28px 16px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      z-index: 999;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 92vh;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 8px;
+    }
+
+    @media (max-width: 820px) {
+      header { padding: 36px 0 28px; }
+      .two-col { grid-template-columns: 1fr; align-items: start; }
+      .table-card { padding: 14px 14px; }
+      th, td { padding: 7px 8px; font-size: 0.82rem; }
+      .bib-box { padding: 14px 14px; font-size: 0.78rem; }
+      .abstract { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap">
+      <div class="tag">Preprint</div>
+      <h1>PRISM: Drift-Decoupled Visual-Inertial Autonomous Navigation for GNSS-Denied UAVs</h1>
+
+      <div class="authors">
+        <span>Guanhao Chen<sup>1</sup></span>
+        <span>Qingwang Wang<sup>1,*</sup></span>
+        <span>Yaxiong Chen<sup>2</sup></span>
+        <span>Yuxi Sun<sup>3</sup></span>
+        <span>Tao Shen<sup>1</sup></span>
+      </div>
+      <div class="affils">
+        <span><sup>1</sup>Kunming University of Science and Technology</span>
+        <span><sup>2</sup>Wuhan University of Technology</span>
+        <span><sup>3</sup>Shenzhen University</span>
+        <span><sup>*</sup><a href="mailto:wangqingwang@kust.edu.cn">wangqingwang@kust.edu.cn</a></span>
+      </div>
+
+      <div class="links">
+        <a class="btn" href="./assets/PRISM_paper.pdf" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Paper
+        </a>
+        <a class="btn" href="https://github.com/KustTeamWQW/PRISM-Nav" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          Code
+        </a>
+        <a class="btn secondary" href="#video">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Video
+        </a>
+        <a class="btn secondary" href="#bibtex">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          BibTeX
+        </a>
+      </div>
+
+      <div id="video" class="video-box">
+        <video id="demoVideo" controls autoplay muted loop playsinline poster="./assets/fig_real_flight.png">
+          <source src="./assets/prism_flight_demo.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="chapters">
+        <button class="chap-btn" type="button" data-t="0"><span>0:00</span>Intro &amp; GNSS Loss</button>
+        <button class="chap-btn" type="button" data-t="12"><span>0:12</span>Wooded-Park Flight</button>
+        <button class="chap-btn" type="button" data-t="80"><span>1:20</span>Dual-View &amp; Onboard Telemetry</button>
+      </div>
+      <p class="video-note">
+        GNSS-free outdoor wooded-park flights on a 0.9 kg quadrotor (Jetson Orin NX, Intel RealSense D435i, Pixhawk 6C Mini), with synchronized dual-camera views and onboard PRISM telemetry.
+      </p>
+    </div>
+  </header>
+
+  <section id="abstract">
+    <div class="wrap">
+      <h2>Abstract</h2>
+      <p class="abstract">
+        Autonomous flight in cluttered environments without Global Navigation Satellite System (GNSS) signals confronts two distinct sensing failures. Cumulative odometry drift distorts pose-registered obstacle maps; mapless neural controllers, by avoiding maps, remain exposed to depth dropout, camera outages, and translational inertia. Here we present PRISM (Physics-optimized Recurrent Inertial-visual State-space Model), a visual-inertial velocity controller that drops global position from the local state and steers toward a body-frame unit-norm goal bearing. Local obstacle perception stays decoupled from translational drift, and far-field bearing error decays inversely with distance to the goal. PRISM combines far-field invalid-depth imputation, parameter-free 8-sector max-pooling, and a 16-dimensional diagonal selective state-space model with hybrid gating, trained offline through interruption-augmented cloning, differentiable stochastic dynamics, and weight-space ensembling. Across six-seed benchmarks against recent end-to-end controllers, matched-pipeline backbones, and pose-registered 2D Map-MPPI, PRISM improves 16-obstacle success by 4.2&ndash;20.0 percentage points (pp) over recent end-to-end methods, lowers command jerk by 26.6%&ndash;89.8%, and narrows cross-seed dispersion across clutter and visual outages. Under severe depth noise and coupled drift&ndash;noise faults, it retains 4.2&ndash;10.0 pp higher success than interruption-augmented baselines and 42.7 pp over Map-MPPI. On a Jetson Orin NX, PRISM runs in 0.61 ms under TensorRT FP16 inside an 80 Hz ROS 2 benchtop loop (7.34 W). In 20 GNSS-free wooded-park flights under PyTorch FP32, it completes 80% of runs collision-free with zero mid-course collisions.
+      </p>
+    </div>
+  </section>
+
+  <section id="method" class="tint">
+    <div class="wrap">
+      <h2>Architecture &amp; Training Pipeline</h2>
+      <figure>
+        <img src="./assets/fig1_architecture.png" alt="PRISM architecture" />
+        <figcaption>
+          <strong>Architecture Overview (Manuscript Fig. 1).</strong> (a) Drift-decoupled visual-inertial front-end combining far-field invalid-depth imputation, 8-sector max-pooling, and body-frame unit-norm goal bearing; (b) 16-D diagonal selective SSM for constant-time recurrent memory; (c) hybrid near-field gate and residual velocity composition; (d) four-stage offline training pipeline (Stage 4 shows an illustrative single-seed validation sweep; per-seed &alpha;* &isin; {0.35, 0.75, 1.0}).
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="sim3d">
+    <div class="wrap">
+      <h2>Supplementary Qualitative 3D Rollouts (Extended Visualization)</h2>
+      <figure>
+        <img src="./assets/fig_carlaair_sim.png" alt="CarlaAir 3D photorealistic end-to-end trajectories" />
+        <figcaption>
+          <strong>Extended 3D Visualization (CarlaAir / AirSim).</strong> Supplementary photorealistic end-to-end PRISM rollouts outside the main manuscript benchmark (Environment I: Sparse Urban Park; Environment II: Dense Urban Grove), showing raw depth, near-field closeness, horizontal Sobel gradient, top-down aerial view, and executed 3D point-cloud trajectories.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="benchmarks" class="tint">
+    <div class="wrap">
+      <h2>Multi-Source Fault &amp; Degradation Benchmarks</h2>
+      <figure>
+        <img src="./assets/fig_dependability.png" alt="Multi-source dependability benchmarks" />
+        <figcaption>
+          <strong>Dependability Summary (Manuscript Fig. 4).</strong> Six-seed closed-loop results across (a) 1.5 m planar odometry drift at 16 obstacles, (b) random Bernoulli depth-pixel dropout, (c) multi-source velocity, altitude, yaw, and attitude estimation biases, and (d) severe in-distribution and out-of-distribution depth corruption.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="embedded">
+    <div class="wrap">
+      <h2>Onboard Profiling on Jetson Orin NX (16 GB, 10 W)</h2>
+      <figure>
+        <img src="./assets/fig_orin_hil.png" alt="Jetson Orin NX 80 Hz benchtop HIL profiling" />
+        <figcaption>
+          <strong>Full-Stack Benchtop HIL Profiling (Manuscript Fig. 7).</strong> 180 s disarmed benchtop HIL profiling streaming 640&times;480 RealSense D435i depth at 30 Hz through ROS 2 Humble at 80 Hz to MAVROS: (a) per-stage latency against the 12.5 ms budget, (b) end-to-end sensor-to-command latency, and (c) <code>tegrastats</code> board power (<code>VDD_IN</code>, 7.34 W mean) and SoC temperature.
+        </figcaption>
+      </figure>
+
+      <div class="table-card">
+        <div class="table-title"><strong>Onboard Latency Comparison (Manuscript Table 11).</strong> Single-step inference and planning latency on NVIDIA Jetson Orin NX (16 GB, 10 W mode, batch size 1; full set of baselines matching the manuscript).</div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Backend</th>
+                <th>Params</th>
+                <th>Mean &plusmn; SD (ms)</th>
+                <th>p99 (ms)</th>
+                <th>Rate (Hz)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="hl">
+                <td>PRISM (ours)</td>
+                <td>TensorRT 10.3 FP16</td>
+                <td>112,516</td>
+                <td>0.61 &plusmn; 0.04</td>
+                <td>0.75</td>
+                <td>1,630</td>
+              </tr>
+              <tr>
+                <td>PRISM (ours)</td>
+                <td>ARM CPU (1-thr)</td>
+                <td>112,516</td>
+                <td>2.02 &plusmn; 0.20</td>
+                <td>2.13</td>
+                <td>496</td>
+              </tr>
+              <tr>
+                <td>PRISM (ours)</td>
+                <td>PyTorch FP32 (CUDA)</td>
+                <td>112,516</td>
+                <td>4.54 &plusmn; 0.06</td>
+                <td>4.67</td>
+                <td>220</td>
+              </tr>
+              <tr>
+                <td>Gated-CNN-MLP</td>
+                <td>TensorRT FP16</td>
+                <td>101,939</td>
+                <td>0.51 &plusmn; 0.01</td>
+                <td>0.55</td>
+                <td>1,968</td>
+              </tr>
+              <tr>
+                <td>Gated-CNN-MLP</td>
+                <td>ARM CPU (1-thr)</td>
+                <td>101,939</td>
+                <td>1.64 &plusmn; 0.37</td>
+                <td>1.76</td>
+                <td>611</td>
+              </tr>
+              <tr>
+                <td>Gated-CNN-LSTM</td>
+                <td>TensorRT FP16</td>
+                <td>127,028</td>
+                <td>0.56 &plusmn; 0.01</td>
+                <td>0.59</td>
+                <td>1,802</td>
+              </tr>
+              <tr>
+                <td>Gated-CNN-LSTM</td>
+                <td>ARM CPU (1-thr)</td>
+                <td>127,028</td>
+                <td>1.94 &plusmn; 0.18</td>
+                <td>2.06</td>
+                <td>514</td>
+              </tr>
+              <tr>
+                <td>Standard Mamba (96&times;16)</td>
+                <td>TensorRT FP16</td>
+                <td>120,148</td>
+                <td>0.58 &plusmn; 0.01</td>
+                <td>0.63</td>
+                <td>1,712</td>
+              </tr>
+              <tr>
+                <td>Standard Mamba (96&times;16)</td>
+                <td>ARM CPU (1-thr)</td>
+                <td>120,148</td>
+                <td>2.22 &plusmn; 0.21</td>
+                <td>2.33</td>
+                <td>451</td>
+              </tr>
+              <tr>
+                <td>Transformer (L<sub>win</sub> = 32)</td>
+                <td>TensorRT FP16</td>
+                <td>119,091</td>
+                <td>0.61 &plusmn; 0.03</td>
+                <td>0.69</td>
+                <td>1,629</td>
+              </tr>
+              <tr>
+                <td>Transformer (L<sub>win</sub> = 32)</td>
+                <td>ARM CPU (1-thr)</td>
+                <td>119,091</td>
+                <td>2.54 &plusmn; 0.24</td>
+                <td>2.67</td>
+                <td>394</td>
+              </tr>
+              <tr>
+                <td>Depth-MPPI (512&times;15)</td>
+                <td>PyTorch FP32 (CUDA) / ARM CPU</td>
+                <td>&mdash;</td>
+                <td>10.33 / 5.81</td>
+                <td>10.77 / 6.06</td>
+                <td>97 / 172</td>
+              </tr>
+              <tr>
+                <td>Map-MPPI (512&times;15, grid)</td>
+                <td>PyTorch FP32 (CUDA) / ARM CPU</td>
+                <td>&mdash;</td>
+                <td>10.74 / 6.21</td>
+                <td>11.23 / 6.37</td>
+                <td>93 / 161</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="outdoor" class="tint">
+    <div class="wrap">
+      <h2>Hardware Platform &amp; Outdoor Flights</h2>
+      <div class="two-col">
+        <figure>
+          <img src="./assets/fig_hardware.png" alt="Custom 0.9 kg quadrotor platform" />
+          <figcaption>
+            <strong>Hardware Platform (Manuscript Fig. 8).</strong> Custom 0.9 kg quadrotor equipped with Jetson Orin NX (16 GB), Pixhawk 6C Mini, RealSense D435i, and downward optical-flow/rangefinder sensors.
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="./assets/fig_real_flight.png" alt="GNSS-free outdoor wooded-park flights" />
+          <figcaption>
+            <strong>Outdoor Wooded-Park Flights (Manuscript Fig. 9).</strong> Representative 60 m (29 s) and 80 m (25 s) GNSS-free wooded-park flights (16/20 collision-free, zero mid-course collisions).
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="bibtex">
+    <div class="wrap">
+      <h2>Citation</h2>
+      <div class="bib-box">
+        <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+<pre id="bibText">@article{chen2026prism,
+  title  = {{PRISM}: Drift-decoupled visual-inertial autonomous navigation for {GNSS}-denied {UAVs}},
+  author = {Chen, Guanhao and Wang, Qingwang and Chen, Yaxiong and Sun, Yuxi and Shen, Tao},
+  year   = {2026},
+  note   = {Preprint}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      Guanhao Chen et al. &middot; <a href="https://github.com/KustTeamWQW/PRISM-Nav" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://github.com/KustTeamWQW/PRISM-Nav/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="" /></div>
+
+  <script>
+    const vid = document.getElementById("demoVideo");
+    document.querySelectorAll(".chap-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        vid.currentTime = Number(btn.dataset.t);
+        vid.play();
+      });
+    });
+
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightboxImg");
+    document.querySelectorAll("figure img").forEach(function (img) {
+      img.addEventListener("click", function () {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lb.classList.add("open");
+      });
+    });
+    lb.addEventListener("click", function () { lb.classList.remove("open"); });
+
+    document.getElementById("copyBtn").addEventListener("click", function () {
+      const btn = this;
+      navigator.clipboard.writeText(document.getElementById("bibText").innerText).then(function () {
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+      });
+    });
+  </script>
+</body>
+</html>

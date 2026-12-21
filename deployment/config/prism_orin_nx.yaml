@@ -1,0 +1,23 @@
+prism_trt_node:
+  ros__parameters:
+    engine_path: "prism_fp16.engine"
+    control_rate_hz: 80.0
+    cruise_speed_mps: 5.0
+    max_vel_xy_mps: 5.0
+    max_vel_z_mps: 1.5
+    goal_distance_m: 25.0
+    target_height_m: 1.5
+    depth_timeout_s: 0.5
+    bottom_crop_ratio: 0.35
+    d_max_m: 10.0
+    closeness_near_m: 0.5
+    closeness_far_m: 4.5
+    use_local_min_3x3: true
+    enable_climb_gate: true
+    depth_topic: "/camera/camera/depth/image_rect_raw"
+    imu_topic: "/mavros/imu/data"
+    vel_topic: "/mavros/local_position/velocity_local"
+    pose_topic: "/mavros/local_position/pose"
+    range_topic: "/mavros/px4flow/ground_distance"
+    setpoint_topic: "/mavros/setpoint_raw/local"
+    enable_topic: "/prism/enable"

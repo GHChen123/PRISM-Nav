@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Experiment outputs & large recordings
+results/
+benchtop_hil_results/
+runs*/
+*.log
+*.npz
+*.bag
+*.db3
+*.ulg
+*.engine
+*.onnx
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
